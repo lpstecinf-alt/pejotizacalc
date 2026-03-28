@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora Pejotizado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy-950: #040d1a;
+      --navy-900: #0a1628;
+      --navy-800: #0f2042;
+      --navy-700: #16305e;
+      --navy-600: #1e4080;
+      --navy-500: #2356a8;
+      --navy-400: #3a72cc;
+      --navy-300: #6699e0;
+      --navy-200: #a8c3f0;
+      --navy-100: #d4e3f8;
+      --navy-50:  #eef4fc;
+
+      --gold-600: #b8942a;
+      --gold-400: #d4a843;
+      --gold-200: #f0d080;
+      --gold-100: #faf0c8;
+      --gold-50:  #fdfae8;
+
+      --green-800: #14532d;
+      --green-700: #166534;
+      --green-500: #22c55e;
+      --green-100: #dcfce7;
+      --green-50:  #f0fdf4;
+
+      --red-700:  #991b1b;
+      --red-100:  #fee2e2;
+      --red-50:   #fef2f2;
+
+      --bg:           #f4f7fc;
+      --surface:      #ffffff;
+      --border:       #d4e3f8;
+      --border-md:    #a8c3f0;
+      --text-primary: #040d1a;
+      --text-navy:    #2356a8;
+      --text-muted:   #6699e0;
+      --text-faint:   #a8c3f0;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'DM Mono', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(35,86,168,0.12) 0%, transparent 70%);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 16px 72px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 1px rgba(35,86,168,0.12),
+        0 8px 40px rgba(10,22,40,0.14),
+        0 2px 8px rgba(10,22,40,0.08);
+      max-width: 720px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Cabeçalho ── */
+    .header {
+      background: var(--navy-900);
+      background-image: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-700) 100%);
+      padding: 28px 32px 26px;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(52,114,204,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .header-text h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .header-text h1 span {
+      color: var(--gold-200);
+    }
+    .badge {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--navy-100);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .header-desc {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--navy-200);
+      line-height: 1.6;
+      max-width: 560px;
+    }
+    .header-desc strong {
+      color: var(--gold-200);
+      font-weight: 600;
+    }
+
+    /* ── Conteúdo ── */
+    .content { padding: 32px; position: relative; z-index: 1; }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-700);
+      margin-bottom: 7px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--navy-50);
+      color: var(--text-primary);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .field input[type="number"] {
+      font-size: 22px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232356a8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 42px;
+      cursor: pointer;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--navy-400);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(35,86,168,0.12);
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Input com sufixo */
+    .input-suffix-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--navy-50);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-suffix-wrap:focus-within {
+      border-color: var(--navy-400);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(35,86,168,0.12);
+    }
+    .input-suffix-wrap input {
+      border: none !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      flex: 1; min-width: 0;
+    }
+    .input-suffix-wrap input:focus { outline: none; }
+    .input-suffix {
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-600);
+      white-space: nowrap;
+      border-left: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      background: var(--navy-100);
+      letter-spacing: 0.2px;
+    }
+
+    /* Pills de preview */
+    .preview-pill {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+    }
+    .preview-pill.show { display: block; }
+    .preview-pill.gold  { background: var(--gold-50);   border: 1px solid var(--gold-200); color: var(--gold-600); }
+    .preview-pill.green { background: var(--green-50);  border: 1px solid var(--green-500); color: var(--green-700); }
+    .preview-pill.blue  { background: var(--navy-50);   border: 1px solid var(--navy-300); color: var(--navy-600); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Botão */
+    .calc-btn {
+      width: 100%;
+      padding: 15px 24px;
+      background: var(--navy-800);
+      background-image: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-900) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      margin-top: 10px;
+      margin-bottom: 32px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(10,22,40,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .calc-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .calc-btn:hover {
+      background-image: linear-gradient(135deg, var(--navy-600) 0%, var(--navy-800) 100%);
+      box-shadow: 0 6px 24px rgba(10,22,40,0.28);
+      transform: translateY(-1px);
+    }
+    .calc-btn:active { transform: translateY(0) scale(0.99); }
+
+    .results { display: none; }
+    .results.show { display: block; }
+
+    /* ── Bloco resultado ICTI ── */
+    .highlight-box {
+      background: var(--navy-900);
+      background-image: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-700) 100%);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .highlight-box::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(52,114,204,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .row-result {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+    }
+    .row-result .lbl { font-size: 13px; font-weight: 400; color: var(--navy-200); flex-shrink: 0; }
+    .row-result .val { font-size: 14px; font-weight: 500; font-family: var(--font-mono); color: var(--navy-300); text-align: right; }
+    .row-result.principal .lbl { font-size: 14px; font-weight: 600; color: var(--navy-100); }
+    .row-result.principal .val { font-family: var(--font-display); font-size: 32px; font-weight: 700; color: #fff; }
+    .row-result.acrescimo .val { font-size: 15px; font-weight: 600; color: var(--gold-200); font-family: var(--font-mono); }
+    .divider-navy { border: none; border-top: 1px solid rgba(255,255,255,0.12); margin: 12px 0; }
+
+    /* ── Bloco deduções ── */
+    .deducoes-box {
+      background: var(--navy-50);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .deducoes-titulo {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--navy-500);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+    }
+    .ded-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .ded-linha:last-of-type { border-bottom: none; }
+    .ded-nome { font-size: 14px; font-weight: 600; color: var(--navy-800); }
+    .ded-desc { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+    .ded-valor { font-family: var(--font-mono); font-size: 15px; font-weight: 500; color: var(--red-700); white-space: nowrap; flex-shrink: 0; }
+    .divider-blue { border: none; border-top: 2px solid var(--border-md); margin: 16px 0; }
+    .total-linha { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 10px; gap: 16px; }
+    .total-linha .t-lbl { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--navy-600); text-transform: uppercase; letter-spacing: 0.8px; }
+    .total-linha .t-val { font-family: var(--font-mono); font-size: 17px; font-weight: 500; color: var(--red-700); }
+    .liquido-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 8px; }
+    .liquido-linha .l-lbl { font-size: 14px; font-weight: 600; color: var(--green-700); }
+    .liquido-linha .l-val { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--green-700); }
+
+    /* ── Comparação ── */
+    .comp-intro { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6; }
+    .comp-intro strong { color: var(--navy-700); font-weight: 600; }
+
+    .index-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+    .index-row {
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1.5px solid;
+      transition: transform 0.15s;
+    }
+    .index-row:hover { transform: translateX(3px); }
+    .index-row.icti-melhor { background: var(--green-50); border-color: #86efac; }
+    .index-row.icti-pior   { background: var(--red-50);   border-color: #fca5a5; }
+
+    .index-row .info { flex: 1; min-width: 0; }
+    .index-row .i-name { font-size: 15px; font-weight: 700; }
+    .icti-melhor .i-name { color: var(--green-700); }
+    .icti-pior   .i-name { color: var(--red-700); }
+
+    .i-taxa-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .icti-melhor .i-taxa-badge { background: #bbf7d0; color: #166534; }
+    .icti-pior   .i-taxa-badge { background: #fecaca; color: #991b1b; }
+
+    .index-row .i-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .index-row .i-diferenca { margin-top: 6px; font-size: 12px; font-weight: 500; line-height: 1.4; }
+    .icti-melhor .i-diferenca { color: var(--green-700); }
+    .icti-pior   .i-diferenca { color: var(--red-700); }
+
+    .index-row .i-valores { text-align: right; flex-shrink: 0; }
+    .index-row .i-valor-idx { font-family: var(--font-mono); font-size: 16px; font-weight: 500; color: var(--navy-900); }
+    .index-row .i-diff-val  { font-family: var(--font-mono); font-size: 12px; font-weight: 500; margin-top: 3px; }
+    .icti-melhor .i-diff-val { color: var(--green-700); }
+    .icti-pior   .i-diff-val { color: var(--red-700); }
+
+    .verdict-pill {
+      font-size: 11px; font-weight: 700;
+      padding: 6px 13px; border-radius: 20px;
+      white-space: nowrap; flex-shrink: 0;
+      display: flex; align-items: center; gap: 5px;
+      letter-spacing: 0.2px;
+      font-family: var(--font-mono);
+    }
+    .verdict-pill.melhor { background: #dcfce7; color: var(--green-700); border: 1px solid #86efac; }
+    .verdict-pill.pior   { background: #fee2e2; color: var(--red-700);   border: 1px solid #fca5a5; }
+
+    /* ── Resumo ── */
+    .loss-summary {
+      background: var(--navy-50);
+      border-left: 4px solid var(--navy-600);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--navy-800);
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+    .loss-summary strong.bad   { color: var(--red-700); }
+    .loss-summary strong.good  { color: var(--green-700); }
+    .loss-summary strong.value { color: var(--navy-800); font-family: var(--font-mono); font-weight: 600; }
+
+    /* ── Aviso pejotização ── */
+    .aviso-box {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      border-left: 4px solid var(--gold-400);
+    }
+    .aviso-box p {
+      font-size: 13px;
+      color: var(--navy-200);
+      line-height: 1.75;
+    }
+    .aviso-box p strong { color: var(--gold-200); font-weight: 600; }
+
+    /* ── Rodapé ── */
+    .footnote {
+      font-size: 11px;
+      color: var(--text-faint);
+      text-align: center;
+      line-height: 1.8;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    .footnote a { color: var(--navy-400); text-decoration: none; }
+    .footnote a:hover { text-decoration: underline; }
+
+    /* ── Botões de ação ── */
+    .action-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .reset-btn,
+    .print-btn {
+      flex: 1;
+      display: block;
+      padding: 13px 24px;
+      background: transparent;
+      color: var(--navy-500);
+      border: 1.5px solid var(--navy-300);
+      border-radius: 12px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .reset-btn:hover,
+    .print-btn:hover {
+      background: var(--navy-50);
+      border-color: var(--navy-400);
+      color: var(--navy-700);
+      transform: translateY(-1px);
+    }
+    .reset-btn:active,
+    .print-btn:active { transform: scale(0.99); }
+
+    /* ── Crédito LPS ── */
+    .lps-credit {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-faint);
+      padding-bottom: 4px;
+    }
+    .lps-credit a {
+      color: var(--navy-400);
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+    .lps-credit a:hover {
+      color: var(--navy-500);
+      text-decoration: underline;
+    }
+
+    /* ── Impressão / PDF ── */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+      }
+      .action-btns,
+      .calc-btn,
+      .field input,
+      .field select,
+      .input-suffix-wrap,
+      .preview-pill,
+      .section-label::after {
+        display: none !important;
+      }
+      .results { display: block !important; }
+      .highlight-box {
+        background: #0f2042 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .index-row.icti-melhor { background: #f0fdf4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .index-row.icti-pior   { background: #fef2f2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .aviso-box { background: #0f2042 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .lps-credit { display: block !important; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 0; }
+      .card { border-radius: 0; box-shadow: none; }
+      .content { padding: 20px; }
+      .header { padding: 22px 20px 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .index-row { flex-wrap: wrap; }
+      .verdict-pill { width: 100%; justify-content: center; }
+      .row-result.principal .val { font-size: 24px; }
+      .liquido-linha .l-val { font-size: 22px; }
+      .highlight-box, .deducoes-box { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- Cabeçalho -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-text">
+        <h1>Calculadora <span>Pejotizado</span></h1>
+      </div>
+      <div class="badge">PJ · CLT · 2026</div>
+    </div>
+    <p class="header-desc">
+      Uma ferramenta para profissionais que foram <strong>excluídos da proteção da CLT</strong> pela pejotização.
+      Informe seu valor de contrato, o índice de reajuste aplicado, e veja o quanto você realmente recebe —
+      comparado ao que os índices oficiais garantiriam.
+    </p>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="content">
+
+    <div class="section-label">Dados do contrato</div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Valor original do contrato (R$)</label>
+        <input type="text" id="valor" placeholder="0,00" inputmode="decimal" autocomplete="off" oninput="mascaraReais(this); atualizarPreviews()"/>
+        <p class="hint">Valor mensal bruto do seu contrato PJ</p>
+      </div>
+      <div class="field">
+        <label>Índice de reajuste aplicado (%)</label>
+        <div class="input-suffix-wrap">
+          <input type="number" id="indice-reajuste" placeholder="0,00" min="-100" step="0.01" inputmode="decimal" oninput="atualizarPreviews()"/>
+          <div class="input-suffix">% ao ano</div>
+        </div>
+        <p class="hint">Informe o percentual de reajuste negociado no seu contrato</p>
+        <div class="preview-pill blue" id="reajuste-preview"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Simples Nacional</div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Anexo</label>
+        <select id="anexo" onchange="atualizarPreviews()">
+          <option value="">— selecione —</option>
+          <option value="I">Anexo I — Comércio</option>
+          <option value="II">Anexo II — Indústria</option>
+          <option value="III">Anexo III — Serviços (TI, contabilidade...)</option>
+          <option value="IV">Anexo IV — Serviços (limpeza, vigilância...)</option>
+          <option value="V">Anexo V — Serviços (auditoria, jornalismo...)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Receita bruta acumulada 12 meses (RBT12)</label>
+        <select id="rbt12" onchange="atualizarPreviews()">
+          <option value="">— selecione —</option>
+          <option value="90000">Até R$ 180.000</option>
+          <option value="270000">R$ 180.001 a R$ 360.000</option>
+          <option value="540000">R$ 360.001 a R$ 720.000</option>
+          <option value="1260000">R$ 720.001 a R$ 1.800.000</option>
+          <option value="2700000">R$ 1.800.001 a R$ 3.600.000</option>
+          <option value="4500000">R$ 3.600.001 a R$ 4.800.000</option>
+        </select>
+      </div>
+    </div>
+    <div class="preview-pill gold" id="aliquota-preview"></div>
+
+    <div class="section-label" style="margin-top:20px">Custos operacionais</div>
+
+    <div class="field">
+      <label>Honorários de contadoria (R$/mês)</label>
+      <div class="input-suffix-wrap">
+        <input type="text" id="contadoria" placeholder="0,00" inputmode="decimal" autocomplete="off" oninput="mascaraReais(this)"/>
+        <div class="input-suffix">R$ / mês</div>
+      </div>
+      <p class="hint">Valor mensal pago ao seu escritório contábil — impacta diretamente no seu líquido final</p>
+    </div>
+
+    <div class="section-label" style="margin-top:4px">INSS</div>
+
+    <div class="field">
+      <label>Número de salários mínimos contribuídos</label>
+      <div class="input-suffix-wrap">
+        <input type="number" id="salarios-inss" placeholder="1" min="1" max="5" step="1" inputmode="numeric" oninput="atualizarPreviews()"/>
+        <div class="input-suffix">salário(s) mínimo(s)</div>
+      </div>
+      <p class="hint">Mín. 1 · Máx. 5 (teto INSS 2026 = R$ 8.157,41). Alíquota progressiva conforme tabela 2026.</p>
+      <div class="preview-pill green" id="inss-preview"></div>
+    </div>
+
+    <button class="calc-btn" onclick="calcular()">Calcular meu valor líquido real</button>
+
+    <div class="results" id="results">
+
+      <!-- 1. Resultado do reajuste -->
+      <div class="section-label">Resultado do reajuste</div>
+      <div class="highlight-box">
+        <div class="row-result">
+          <span class="lbl">Valor original do contrato</span>
+          <span class="val" id="r-original">—</span>
+        </div>
+        <div class="row-result">
+          <span class="lbl">Índice de reajuste informado</span>
+          <span class="val" id="r-indice-label">—</span>
+        </div>
+        <hr class="divider-navy"/>
+        <div class="row-result principal">
+          <span class="lbl">Valor reajustado</span>
+          <span class="val" id="r-reajustado">—</span>
+        </div>
+        <div class="row-result acrescimo">
+          <span class="lbl">Acréscimo nominal</span>
+          <span class="val" id="r-acrescimo">—</span>
+        </div>
+      </div>
+
+      <!-- 2. Deduções -->
+      <div class="section-label">Deduções</div>
+      <div class="deducoes-box">
+        <div class="deducoes-titulo">📋 Descontos aplicados sobre o valor reajustado</div>
+
+        <div class="ded-linha">
+          <div>
+            <div class="ded-nome">Simples Nacional</div>
+            <div class="ded-desc" id="d-simples-desc">—</div>
+          </div>
+          <div class="ded-valor" id="d-simples">—</div>
+        </div>
+
+        <div class="ded-linha">
+          <div>
+            <div class="ded-nome">Contribuição INSS</div>
+            <div class="ded-desc" id="d-inss-desc">—</div>
+          </div>
+          <div class="ded-valor" id="d-inss">—</div>
+        </div>
+
+        <div class="ded-linha">
+          <div>
+            <div class="ded-nome">Honorários de contadoria</div>
+            <div class="ded-desc">Custo mensal informado nos dados do contrato</div>
+          </div>
+          <div class="ded-valor" id="d-contadoria">—</div>
+        </div>
+
+        <hr class="divider-blue"/>
+        <div class="total-linha">
+          <div class="t-lbl">Total de deduções</div>
+          <div class="t-val" id="d-total">—</div>
+        </div>
+        <hr class="divider-blue"/>
+        <div class="liquido-linha">
+          <span class="l-lbl">💰 Valor líquido recebido</span>
+          <span class="l-val" id="d-liquido">—</span>
+        </div>
+      </div>
+
+      <!-- 3. Aviso contextual -->
+      <div class="aviso-box">
+        <p>
+          Como profissional <strong>pejotizado</strong>, você arca com encargos que seriam obrigação do empregador no regime CLT:
+          FGTS (8%), 13º salário, férias (1/3), aviso prévio e contribuição patronal ao INSS (20%).
+          O valor líquido acima <strong>não considera esses direitos suprimidos</strong>, que podem representar
+          até <strong>70% a mais</strong> no custo total de um empregado formal.
+        </p>
+      </div>
+
+      <!-- 4. Comparação com índices oficiais -->
+      <div class="section-label">Análise comparativa</div>
+      <p class="comp-intro">
+        O reajuste informado foi <strong>vantajoso</strong> em relação a alguns índices e <strong>desvantajoso</strong> em relação a outros.
+        Veja como o seu contrato se posiciona frente aos indicadores oficiais de 2026.
+      </p>
+      <div class="index-list" id="index-list"></div>
+      <div class="loss-summary" id="loss-summary"></div>
+
+      <!-- Rodapé -->
+      <p class="footnote">
+        Referências acumuladas 12 meses: IPCA 3,81% (fev/2026 · <a href="https://www.ibge.gov.br" target="_blank">IBGE</a>)
+        &nbsp;·&nbsp; IGP-M −2,67% (fev/2026 · FGV) &nbsp;·&nbsp; INCC 5,83% (fev/2026 · FGV)
+        &nbsp;·&nbsp; ICTI 2,89% (jan/2026 · <a href="https://www.ipea.gov.br" target="_blank">IPEA</a>)<br>
+        Salário mínimo 2026: R$ 1.621,00 · Teto INSS: R$ 8.157,41 · INSS progressivo (Portaria MPS 1.934/2024)<br>
+        Simples Nacional: LC 123/2006 · Esta calculadora é apenas informativa · Dados de referência: março/2026.
+      </p>
+
+      <!-- Botão novo cálculo -->
+      <div class="action-btns">
+        <button class="reset-btn" onclick="novoCalculo()">↑ Novo cálculo</button>
+        <button class="print-btn" onclick="window.print()">⬇ Salvar em PDF</button>
+      </div>
+
+      <!-- Crédito LPS -->
+      <div class="lps-credit">
+        Desenvolvido por <a href="https://lpstecinf-alt.github.io/lps-ia/" target="_blank">LPS Soluções em I.A</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Simples Nacional ────────────────────────────────────────────────────
+  const TABELAS = {
+    I:   [[180000,0.04,0],[360000,0.073,5940],[720000,0.095,13860],[1800000,0.107,22500],[3600000,0.143,87300],[4800000,0.19,378000]],
+    II:  [[180000,0.045,0],[360000,0.078,5940],[720000,0.10,13860],[1800000,0.112,22500],[3600000,0.147,85500],[4800000,0.30,720000]],
+    III: [[180000,0.06,0],[360000,0.112,9360],[720000,0.135,17640],[1800000,0.16,35640],[3600000,0.21,125640],[4800000,0.33,648000]],
+    IV:  [[180000,0.045,0],[360000,0.09,8100],[720000,0.102,9360],[1800000,0.14,36720],[3600000,0.22,187920],[4800000,0.33,648000]],
+    V:   [[180000,0.15,0],[360000,0.18,5400],[720000,0.195,9900],[1800000,0.205,17100],[3600000,0.23,62100],[4800000,0.305,540000]],
+  };
+  const ANEXO_LABEL = {
+    I:"Anexo I — Comércio", II:"Anexo II — Indústria",
+    III:"Anexo III — Serviços", IV:"Anexo IV — Serviços", V:"Anexo V — Serviços"
+  };
+
+  function calcSimples(anexo, rbt12) {
+    const tabela = TABELAS[anexo];
+    if (!tabela) return null;
+    for (let i = 0; i < tabela.length; i++) {
+      if (rbt12 <= tabela[i][0]) {
+        const aliq = tabela[i][1], pd = tabela[i][2];
+        return { efetiva: (rbt12 * aliq - pd) / rbt12, aliqNominal: aliq, pd };
+      }
+    }
+    return null;
+  }
+
+  // ── INSS 2026 progressivo ───────────────────────────────────────────────
+  const SM = 1621.00;
+  const FAIXAS_INSS = [
+    { ate: 1518.00, aliq: 0.075 },
+    { ate: 2793.88, aliq: 0.09  },
+    { ate: 4190.83, aliq: 0.12  },
+    { ate: 8157.41, aliq: 0.14  },
+  ];
+
+  function calcINSS(base) {
+    let contrib = 0, anterior = 0;
+    for (let i = 0; i < FAIXAS_INSS.length; i++) {
+      if (base <= anterior) break;
+      const teto = Math.min(base, FAIXAS_INSS[i].ate);
+      contrib += (teto - anterior) * FAIXAS_INSS[i].aliq;
+      anterior = FAIXAS_INSS[i].ate;
+      if (base <= FAIXAS_INSS[i].ate) break;
+    }
+    return contrib;
+  }
+
+  // ── Índices de comparação ───────────────────────────────────────────────
+
+  const INDICES = [
+    { nome: "IPCA",  sub: "Inflação oficial · IBGE",         taxa:  3.81 },
+    { nome: "ICTI",  sub: "Índice de custo de TI · IPEA",    taxa:  2.89 },
+    { nome: "IGP-M", sub: "Índice geral de mercado · FGV",   taxa: -2.67 },
+    { nome: "INCC",  sub: "Custo da construção civil · FGV", taxa:  5.83 },
+  ];
+
+  function fmt(v) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ── Máscara monetária BRL ──────────────────────────────────────────────
+  function mascaraReais(el) {
+    // Remove tudo que não for dígito
+    let raw = el.value.replace(/\D/g, '');
+    if (raw === '') { el.value = ''; return; }
+    // Interpreta como centavos
+    let num = parseInt(raw, 10) / 100;
+    el.value = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function parseReais(id) {
+    const raw = document.getElementById(id).value;
+    if (!raw) return NaN;
+    // Remove pontos de milhar e troca vírgula decimal por ponto
+    const limpo = raw.replace(/\./g, '').replace(',', '.');
+    return parseFloat(limpo);
+  }
+
+  // ── Previews em tempo real ──────────────────────────────────────────────
+  function atualizarPreviews() {
+    // Preview reajuste
+    const valor   = parseReais('valor');
+    const indice  = parseFloat(document.getElementById('indice-reajuste').value);
+    const prevR   = document.getElementById('reajuste-preview');
+    if (!isNaN(valor) && valor > 0 && !isNaN(indice)) {
+      const reajustado = valor * (1 + indice / 100);
+      prevR.textContent = `Valor reajustado: ${fmt(reajustado)}  (+${fmt(reajustado - valor)})`;
+      prevR.classList.add('show');
+    } else prevR.classList.remove('show');
+
+    // Preview Simples
+    const anexo = document.getElementById('anexo').value;
+    const rbt12 = parseFloat(document.getElementById('rbt12').value);
+    const prevS = document.getElementById('aliquota-preview');
+    if (anexo && rbt12) {
+      const r = calcSimples(anexo, rbt12);
+      if (r) {
+        prevS.textContent = `Alíquota efetiva: ${(r.efetiva*100).toFixed(2)}%  ·  `
+          + `(RBT12 × ${(r.aliqNominal*100).toFixed(1)}% − R$ ${r.pd.toLocaleString('pt-BR')}) ÷ RBT12`;
+        prevS.classList.add('show');
+      } else prevS.classList.remove('show');
+    } else prevS.classList.remove('show');
+
+    // Preview INSS
+    const numSal = parseInt(document.getElementById('salarios-inss').value);
+    const prevI  = document.getElementById('inss-preview');
+    if (numSal >= 1) {
+      const base   = Math.min(numSal * SM, 8157.41);
+      const contrib = calcINSS(base);
+      prevI.textContent = `Base: ${fmt(base)}  →  Contribuição INSS: ${fmt(contrib)}`;
+      prevI.classList.add('show');
+    } else prevI.classList.remove('show');
+  }
+
+  // ── Cálculo principal ───────────────────────────────────────────────────
+  function calcular() {
+    const valor  = parseReais('valor');
+    const indice = parseFloat(document.getElementById('indice-reajuste').value);
+    const anexo  = document.getElementById('anexo').value;
+    const rbt12  = parseFloat(document.getElementById('rbt12').value);
+    const numSal = parseInt(document.getElementById('salarios-inss').value) || 1;
+
+    if (isNaN(valor) || valor <= 0)   { alert('Digite o valor do contrato!'); return; }
+    if (isNaN(indice))                 { alert('Informe o índice de reajuste!'); return; }
+    if (!anexo)                        { alert('Selecione o Anexo do Simples Nacional!'); return; }
+    if (!rbt12)                        { alert('Selecione a faixa de RBT12!'); return; }
+
+    const simResult = calcSimples(anexo, rbt12);
+    if (!simResult) { alert('Não foi possível calcular o Simples Nacional.'); return; }
+
+    // Reajuste
+    const valorReajustado = valor * (1 + indice / 100);
+    const acrescimo       = valorReajustado - valor;
+
+    document.getElementById('r-original').textContent    = fmt(valor);
+    document.getElementById('r-indice-label').textContent = `${indice > 0 ? '+' : ''}${indice.toFixed(2)}% ao ano`;
+    document.getElementById('r-reajustado').textContent  = fmt(valorReajustado);
+    document.getElementById('r-acrescimo').textContent   = (acrescimo >= 0 ? '+ ' : '− ') + fmt(Math.abs(acrescimo));
+
+    // Simples
+    const aliqEfetiva = simResult.efetiva;
+    const simples     = valorReajustado * aliqEfetiva;
+    document.getElementById('d-simples-desc').textContent =
+      `${ANEXO_LABEL[anexo]} · Alíquota efetiva ${(aliqEfetiva*100).toFixed(2)}% sobre o valor reajustado`;
+    document.getElementById('d-simples').textContent = '− ' + fmt(simples);
+
+    // INSS
+    const baseINSS  = Math.min(numSal * SM, 8157.41);
+    const inssValor = calcINSS(baseINSS);
+    document.getElementById('d-inss-desc').textContent =
+      `Contribuição progressiva sobre ${numSal} sal. mín. (base: ${fmt(baseINSS)})`;
+    document.getElementById('d-inss').textContent = '− ' + fmt(inssValor);
+
+    // Totais
+    const contadoria = parseReais('contadoria') || 0;
+    document.getElementById('d-contadoria').textContent = '− ' + fmt(contadoria);
+    const totalDed = simples + inssValor + contadoria;
+    const liquido  = valorReajustado - totalDed;
+    document.getElementById('d-total').textContent   = '− ' + fmt(totalDed);
+    document.getElementById('d-liquido').textContent = fmt(liquido);
+
+    // Comparação com índices oficiais
+    const list = document.getElementById('index-list');
+    list.innerHTML = '';
+    const resumo = { melhores: [], piores: [] };
+
+    INDICES.forEach(idx => {
+      const valorIdx    = valor * (1 + idx.taxa / 100);
+      const diff        = valorReajustado - valorIdx;   // positivo = seu reajuste foi maior
+      const foiMelhor   = diff >= 0;
+      const diffAbs     = Math.abs(diff);
+      const taxaStr     = (idx.taxa >= 0 ? '+' : '') + idx.taxa.toFixed(2) + '%';
+      const rowClass    = foiMelhor ? 'icti-melhor' : 'icti-pior';
+      const pillClass   = foiMelhor ? 'melhor'      : 'pior';
+      const pillText    = foiMelhor ? 'Seu reajuste foi melhor' : 'Seu reajuste foi menor';
+      const pillIcon    = foiMelhor ? '✔'           : '✘';
+      const sinal       = foiMelhor ? '+'            : '−';
+
+      const diffTexto = foiMelhor
+        ? `Você recebeu ${fmt(diffAbs)} a mais do que receberia com este índice`
+        : `Você recebeu ${fmt(diffAbs)} a menos do que receberia com este índice`;
+
+      list.innerHTML += `
+        <div class="index-row ${rowClass}">
+          <div class="info">
+            <div class="i-name">${idx.nome}<span class="i-taxa-badge">${taxaStr}</span></div>
+            <div class="i-sub">${idx.sub}</div>
+            <div class="i-diferenca">${diffTexto}</div>
+          </div>
+          <div class="i-valores">
+            <div class="i-valor-idx">${fmt(valorIdx)}</div>
+            <div class="i-diff-val">${sinal} ${fmt(diffAbs)} vs seu reajuste</div>
+          </div>
+          <div class="verdict-pill ${pillClass}">${pillIcon} ${pillText}</div>
+        </div>`;
+
+      if (foiMelhor) resumo.melhores.push(idx.nome);
+      else           resumo.piores.push(idx.nome);
+    });
+
+    // Texto de resumo
+    let txt = '';
+    if (resumo.melhores.length > 0)
+      txt += `Seu reajuste de ${indice.toFixed(2)}% foi <strong class="good">mais vantajoso</strong> que ${resumo.melhores.join(' e ')} — você recebeu mais do que estes índices garantiriam. `;
+    if (resumo.piores.length > 0)
+      txt += `Em relação ao ${resumo.piores.join(' e ')}, seu reajuste foi <strong class="bad">menor</strong> — estes índices teriam gerado um valor maior. `;
+    txt += `Após todas as deduções, seu valor líquido real é <strong class="value">${fmt(liquido)}</strong>.`;
+    document.getElementById('loss-summary').innerHTML = txt;
+
+    document.getElementById('results').classList.add('show');
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('valor').addEventListener('keydown', e => { if (e.key === 'Enter') calcular(); });
+  document.getElementById('indice-reajuste').addEventListener('keydown', e => { if (e.key === 'Enter') calcular(); });
+
+  function novoCalculo() {
+    // Limpar campos de texto e número
+    ['valor', 'indice-reajuste', 'contadoria', 'salarios-inss'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    // Limpar placeholder visual dos campos com máscara
+    ['valor', 'contadoria'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+    });
+    // Resetar selects
+    ['anexo', 'rbt12'].forEach(id => {
+      document.getElementById(id).selectedIndex = 0;
+    });
+    // Esconder previews
+    ['reajuste-preview', 'aliquota-preview', 'inss-preview'].forEach(id => {
+      document.getElementById(id).classList.remove('show');
+    });
+    // Esconder resultados
+    document.getElementById('results').classList.remove('show');
+    // Scroll suave ao topo do card
+    document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Focar no primeiro campo
+    setTimeout(() => document.getElementById('valor').focus(), 400);
+  }
+</script>
+
+</body>
+</html>
